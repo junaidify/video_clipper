@@ -33,6 +33,7 @@ class VideoEntry:
     file_size_mb: float = 0.0
     uploader: Optional[str] = None
     channel_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
     clips_directories: List[str] = field(default_factory=list)
 
     def to_dict(self) -> dict:
@@ -84,6 +85,7 @@ class VideoLibrary:
         duration: Optional[float] = None,
         uploader: Optional[str] = None,
         channel_url: Optional[str] = None,
+        thumbnail_url: Optional[str] = None,
     ) -> VideoEntry:
         """Add a video to the library by moving/copying into its isolated directory."""
         video_id = self._generate_video_id(title)
@@ -108,6 +110,7 @@ class VideoLibrary:
             file_size_mb=round(file_size_mb, 2),
             uploader=uploader or None,
             channel_url=channel_url or None,
+            thumbnail_url=thumbnail_url or None,
             clips_directories=[],
         )
 

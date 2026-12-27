@@ -12,9 +12,7 @@ from video_clipper.web.routes import (
     library_bp,
     clipping_bp,
     editor_bp,
-    factory_bp,
     youtube_bp,
-    training_bp,
     system_bp,
     media_bp,
 )
@@ -61,9 +59,7 @@ def create_app(test_config=None) -> Flask:
     app.register_blueprint(library_bp)
     app.register_blueprint(clipping_bp)
     app.register_blueprint(editor_bp)
-    app.register_blueprint(factory_bp)
     app.register_blueprint(youtube_bp)
-    app.register_blueprint(training_bp)
     app.register_blueprint(system_bp)
     app.register_blueprint(media_bp)
 

@@ -37,6 +37,7 @@ dependencies = [
     "Pillow>=10.0",
     "requests>=2.31",
     "groq>=0.9",
+    "google-genai>=1.0",
     "google-generativeai>=0.7",
     "openai>=1.30",
 ]

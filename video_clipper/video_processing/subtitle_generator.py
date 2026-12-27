@@ -234,7 +234,7 @@ def transcribe_with_gemini(video_path: str, language: Optional[str] = None) -> L
         subprocess.run(cmd, capture_output=True, encoding='utf-8', errors='replace', check=True)
 
         genai.configure(api_key=api_key)
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        model = genai.GenerativeModel(os.getenv("GEMINI_MODEL", "gemini-3.8-flash"))
         audio_file = genai.upload_file(audio_path, mime_type="audio/mpeg")
 
         if language in ("hinglish", "hi"):

@@ -373,7 +373,7 @@ def generate_ai_thumbnail(
         raise ImportError("Install google-generativeai: pip install google-generativeai")
 
     genai.configure(api_key=api_key)
-    model = genai.GenerativeModel("gemini-2.0-flash")
+    model = genai.GenerativeModel(os.getenv("GEMINI_MODEL", "gemini-3.8-flash"))
 
     frames = extract_frames(video_path, num_frames=6)
     if not frames:

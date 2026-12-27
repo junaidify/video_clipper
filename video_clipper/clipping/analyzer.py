@@ -11,7 +11,6 @@ Combines:
 5. Video position heuristic
 6. Empirical regex viral pattern scoring (patterns.py)
 7. Optional LLM-assisted hook detection fallback (llm_analyzer.py)
-8. Optional learned creator style profile weighting (trainer.py)
 """
 import math
 import re
@@ -72,17 +71,14 @@ class ContentAnalyzer:
         self,
         config: Optional[AnalyzerConfig] = None,
         use_llm: bool = False,
-        creator_profile: Optional[dict] = None,
     ):
         """
         Args:
             config: AnalyzerConfig instance.
             use_llm: Whether to attempt LLM-assisted hook analysis.
-            creator_profile: Optional training profile dict from PatternTrainer.
         """
         self.config = config or AnalyzerConfig()
         self.use_llm = use_llm
-        self.creator_profile = creator_profile
         self.pattern_scorer = PatternScorer()
 
     def analyze(self, transcript: Transcript) -> List[ClipCandidate]:
@@ -278,11 +274,6 @@ class ContentAnalyzer:
         structural_arc = self.pattern_scorer.analyze_structure(text)
         structure_bonus = structural_arc.structural_completeness * 0.15
 
-        # 7. Creator Profile Personalization (if trained profile exists)
-        profile_bonus = 0.0
-        if self.creator_profile:
-            profile_bonus = self._score_against_profile(window)
-
         # Compute weighted sum
         cfg = self.config
         composite = (
@@ -292,8 +283,7 @@ class ContentAnalyzer:
             cfg.sentiment_weight * sentiment_score +
             cfg.position_weight * position_score +
             0.20 * pattern_score +
-            structure_bonus +
-            profile_bonus
+            structure_bonus
         )
 
         # Normalize / clamp to 0.0 - 1.0
@@ -410,36 +400,6 @@ class ContentAnalyzer:
         else:
             # Middle zone: baseline
             return 0.30
-
-    def _score_against_profile(self, window: dict) -> float:
-        """Score candidate against a user's learned training profile."""
-        if not self.creator_profile:
-            return 0.0
-
-        bonus = 0.0
-        text = window["text"].lower()
-
-        # Check opening keyword matches from profile
-        opening_keywords = self.creator_profile.get("opening_keywords", [])
-        opener = window["segments"][0].text.lower() if window.get("segments") else text
-        for kw in opening_keywords[:10]:
-            if kw.lower() in opener:
-                bonus += 0.04
-
-        # Check content keyword matches
-        content_keywords = self.creator_profile.get("content_keywords", [])
-        for kw in content_keywords[:15]:
-            if kw.lower() in text:
-                bonus += 0.02
-
-        # Duration match bonus
-        avg_dur = self.creator_profile.get("avg_clip_duration", 0)
-        if avg_dur > 0:
-            dur_diff = abs(window["duration"] - avg_dur)
-            if dur_diff < 5.0:
-                bonus += 0.05
-
-        return min(0.20, bonus)
 
     def _merge_overlapping(self, candidates: List[ClipCandidate]) -> List[ClipCandidate]:
         """

@@ -443,16 +443,29 @@ def analyze_with_llm_for_engagement(transcript, config: Optional[EngagementConfi
         if not llm_config.has_any_key():
             return []
 
-        lines = []
-        for seg in transcript.segments:
-            lines.append(f"[{seg.start:.0f}s-{seg.end:.0f}s] {seg.text}")
-        transcript_text = "\n".join(lines)
+        lines = [f"[{seg.start:.0f}s-{seg.end:.0f}s] {seg.text}" for seg in transcript.segments]
 
-        if len(transcript_text) > 8000:
-            half = 3500
-            transcript_text = transcript_text[:half] + "\n...[middle truncated]...\n" + transcript_text[-half:]
+        # Chunk long transcripts without dropping any middle content
+        chunks = []
+        current_chunk = []
+        current_len = 0
+        max_chunk_chars = 8000
+        for line in lines:
+            if current_chunk and current_len + len(line) + 1 > max_chunk_chars:
+                chunks.append("\n".join(current_chunk))
+                current_chunk = [line]
+                current_len = len(line) + 1
+            else:
+                current_chunk.append(line)
+                current_len += len(line) + 1
+        if current_chunk:
+            chunks.append("\n".join(current_chunk))
 
-        prompt = f"""Analyze this video transcript and identify the {config.max_segments} most ENTERTAINING,
+        import json
+        all_segments = []
+
+        for chunk_idx, chunk_text in enumerate(chunks, 1):
+            prompt = f"""Analyze this video transcript (part {chunk_idx} of {len(chunks)}) and identify up to {config.max_segments} most ENTERTAINING,
 engaging segments worth extracting as standalone clips ({config.min_segment_duration//60}-{config.max_segment_duration//60} minutes each).
 
 Look for:
@@ -464,7 +477,7 @@ Look for:
 - Content that works as a self-contained clip
 
 TRANSCRIPT:
-{transcript_text}
+{chunk_text}
 
 VIDEO DURATION: {transcript.duration:.0f} seconds
 
@@ -479,58 +492,65 @@ Return ONLY valid JSON array:
   }}
 ]"""
 
-        result_text = None
-        if llm_config.gemini_api_key:
+            result_text = None
+            if llm_config.gemini_api_key:
+                try:
+                    import google.generativeai as genai
+                    genai.configure(api_key=llm_config.gemini_api_key)
+                    model = genai.GenerativeModel(llm_config.gemini_model)
+                    resp = model.generate_content(prompt)
+                    result_text = resp.text.strip()
+                except Exception as e:
+                    logger.warning(f"Gemini engagement analysis failed: {e}")
+
+            if not result_text and llm_config.nvidia_api_key:
+                try:
+                    from openai import OpenAI
+                    client = OpenAI(
+                        base_url="https://integrate.api.nvidia.com/v1",
+                        api_key=llm_config.nvidia_api_key,
+                    )
+                    resp = client.chat.completions.create(
+                        model=llm_config.nvidia_model,
+                        messages=[{"role": "user", "content": prompt}],
+                        temperature=0.5,
+                        max_tokens=2048,
+                    )
+                    result_text = resp.choices[0].message.content.strip()
+                except Exception as e:
+                    logger.warning(f"NVIDIA engagement analysis failed: {e}")
+
+            if not result_text and llm_config.groq_api_key:
+                try:
+                    from groq import Groq
+                    client = Groq(api_key=llm_config.groq_api_key)
+                    resp = client.chat.completions.create(
+                        model=llm_config.groq_model,
+                        messages=[{"role": "user", "content": prompt}],
+                        temperature=0.5,
+                        max_tokens=2048,
+                    )
+                    result_text = resp.choices[0].message.content.strip()
+                except Exception as e:
+                    logger.warning(f"Groq engagement analysis failed: {e}")
+
+            if not result_text:
+                continue
+
+            if result_text.startswith("```"):
+                result_text = result_text.split("\n", 1)[1] if "\n" in result_text else result_text[3:]
+            if result_text.endswith("```"):
+                result_text = result_text[:-3].strip()
+
             try:
-                import google.generativeai as genai
-                genai.configure(api_key=llm_config.gemini_api_key)
-                model = genai.GenerativeModel(llm_config.gemini_model)
-                resp = model.generate_content(prompt)
-                result_text = resp.text.strip()
-            except Exception as e:
-                logger.warning(f"Gemini engagement analysis failed: {e}")
+                chunk_segments = json.loads(result_text)
+                if isinstance(chunk_segments, list):
+                    all_segments.extend(chunk_segments)
+            except json.JSONDecodeError as e:
+                logger.warning(f"Invalid JSON from engagement LLM chunk {chunk_idx}: {e}")
 
-        if not result_text and llm_config.nvidia_api_key:
-            try:
-                from openai import OpenAI
-                client = OpenAI(
-                    base_url="https://integrate.api.nvidia.com/v1",
-                    api_key=llm_config.nvidia_api_key,
-                )
-                resp = client.chat.completions.create(
-                    model=llm_config.nvidia_model,
-                    messages=[{"role": "user", "content": prompt}],
-                    temperature=0.5,
-                    max_tokens=2048,
-                )
-                result_text = resp.choices[0].message.content.strip()
-            except Exception as e:
-                logger.warning(f"NVIDIA engagement analysis failed: {e}")
-
-        if not result_text and llm_config.groq_api_key:
-            try:
-                from groq import Groq
-                client = Groq(api_key=llm_config.groq_api_key)
-                resp = client.chat.completions.create(
-                    model=llm_config.groq_model,
-                    messages=[{"role": "user", "content": prompt}],
-                    temperature=0.5,
-                    max_tokens=2048,
-                )
-                result_text = resp.choices[0].message.content.strip()
-            except Exception as e:
-                logger.warning(f"Groq engagement analysis failed: {e}")
-
-        if not result_text:
-            return []
-
-        import json
-        if result_text.startswith("```"):
-            result_text = result_text.split("\n", 1)[1] if "\n" in result_text else result_text[3:]
-        if result_text.endswith("```"):
-            result_text = result_text[:-3].strip()
-
-        segments = json.loads(result_text)
+        all_segments.sort(key=lambda s: float(s.get("score", 0.0)), reverse=True)
+        segments = all_segments[:config.max_segments]
         logger.info(f"LLM identified {len(segments)} entertainment segments.")
         return segments
 

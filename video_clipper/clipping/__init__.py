@@ -30,12 +30,6 @@ from video_clipper.clipping.manual_splitter import (
     parse_timestamp,
     split_by_timestamps,
 )
-from video_clipper.clipping.sequential_splitter import (
-    SequentialConfig,
-    compute_split_points,
-    find_sentence_boundaries,
-    split_sequentially,
-)
 from video_clipper.clipping.engagement_analyzer import (
     EngagementConfig,
     EngagementSegment,
@@ -66,10 +60,6 @@ __all__ = [
     "TimestampClip",
     "parse_timestamp",
     "split_by_timestamps",
-    "SequentialConfig",
-    "compute_split_points",
-    "find_sentence_boundaries",
-    "split_sequentially",
     "EngagementConfig",
     "EngagementSegment",
     "EngagementAnalyzer",
