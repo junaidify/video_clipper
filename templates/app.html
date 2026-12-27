@@ -1023,22 +1023,6 @@
         }
         .ts-remove:hover { background: var(--red-glass); opacity: 1; }
 
-        /* ═══ Training ═══ */
-        .training-upload { display: flex; gap: 24px; margin-bottom: 24px; position: relative; z-index: 1; }
-        .training-upload > div { flex: 1; }
-        .training-list { max-height: 200px; overflow-y: auto; margin-top: 14px; }
-        .training-item {
-            padding: 12px 16px;
-            background: var(--bg-input);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-xs);
-            margin-bottom: 6px;
-            font-size: 0.84rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
         /* ═══ Settings Grid ═══ */
         .settings-grid {
             display: grid;
@@ -1371,7 +1355,6 @@
             .panel-title { font-size: 2.5rem; }
             .settings-grid { grid-template-columns: 1fr; }
             .form-row { flex-direction: column; }
-            .training-upload { flex-direction: column; }
             .card { padding: 22px; }
         }
         /* ═══ Clip Action Buttons ═══ */
@@ -1569,7 +1552,6 @@
         <a href="/" class="nav-brand" style="text-decoration:none;color:var(--white)">CLIPPER</a>
         <span class="nav-tag">v2.0</span>
         <div class="nav-spacer"></div>
-        <a href="/factory" class="nav-home" style="margin-right:8px;background:var(--lime);color:#111;padding:8px 18px;border-radius:50px;font-size:.75rem;font-weight:700;text-decoration:none;letter-spacing:0.04em;box-shadow:0 2px 12px var(--lime-glow);transition:all .3s var(--ease)">⚡ FACTORY</a>
         <a href="/" class="nav-home">Back to Home</a>
     </div>
 </nav>
@@ -1592,14 +1574,6 @@
             <span class="t-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span> Manual Split
         </div>
         <div class="tab-sep"></div>
-        <div class="tab-item" data-panel="sequential" onclick="switchPanel('sequential')">
-            <span class="t-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/><line x1="17" y1="17" x2="22" y2="17"/></svg></span> Reels
-        </div>
-        <div class="tab-sep"></div>
-        <div class="tab-item" data-panel="training" onclick="switchPanel('training')">
-            <span class="t-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> Training
-        </div>
-        <div class="tab-sep"></div>
         <div class="tab-item" data-panel="output" onclick="switchPanel('output')">
             <span class="t-icon"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span> Output
         </div>
@@ -1620,13 +1594,7 @@
 
         <!-- LIBRARY PANEL -->
         <div class="panel active" id="panel-library">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Source</div>
-                <div class="panel-title">VIDEO LIBRARY</div>
-                <div class="panel-desc">Upload a video or paste a URL from 1800+ platforms. Videos are stored for reuse across all clip modes.</div>
-            </div>
-
-            <div class="two-col reveal reveal-d1">
+<div class="two-col reveal reveal-d1">
                 <div class="card">
                     <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span> ADD NEW VIDEO</div>
                     <div class="tab-toggle">
@@ -1672,16 +1640,24 @@
 
         <!-- SMART CLIPS PANEL -->
         <div class="panel" id="panel-smart">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> AI Analysis</div>
-                <div class="panel-title">SMART CLIPS</div>
-                <div class="panel-desc">AI analyzes the transcript to find hook-worthy moments and splits automatically.</div>
-            </div>
-
-            <div class="two-col reveal reveal-d1">
+<div class="two-col reveal reveal-d1">
                 <div class="card">
-                    <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> SELECT VIDEO</div>
-                    <select id="smart-video-select" class="video-select"><option value="">-- Select from library --</option></select>
+                    <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> VIDEO SOURCE</div>
+                    <div class="tab-toggle" style="margin-bottom:16px">
+                        <button class="tab-btn active" type="button" onclick="showSmartSource('youtube')" id="smart-tab-youtube">YouTube URL (Direct)</button>
+                        <button class="tab-btn" type="button" onclick="showSmartSource('library')" id="smart-tab-library">From Library</button>
+                    </div>
+                    <div id="smart-source-youtube">
+                        <div class="url-group">
+                            <input type="text" id="smart-youtube-url" placeholder="Paste YouTube link (no full video download)..." autocomplete="off">
+                        </div>
+                        <div style="margin-top:8px;font-size:0.75rem;color:var(--text-ghost)">
+                            Uses YouTube Most-Replayed heatmap + Gemini AI directly on the URL. Downloads only the selected 15-60s clips into a temp folder.
+                        </div>
+                    </div>
+                    <div id="smart-source-library" style="display:none">
+                        <select id="smart-video-select" class="video-select"><option value="">-- Select from library --</option></select>
+                    </div>
                 </div>
                 <div class="card">
                     <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> SETTINGS</div>
@@ -1737,31 +1713,64 @@
 
         <!-- MANUAL SPLIT PANEL -->
         <div class="panel" id="panel-manual">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg> Precision</div>
-                <div class="panel-title">MANUAL SPLIT</div>
-                <div class="panel-desc">Enter exact start/end timestamps to extract specific portions. No AI needed.</div>
-            </div>
-
             <div class="card reveal reveal-d1">
-                <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> SELECT VIDEO</div>
-                <select id="manual-video-select" class="video-select"><option value="">-- Select from library --</option></select>
+                <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> VIDEO SOURCE</div>
+                <div class="tab-toggle" style="margin-bottom:16px">
+                    <button class="tab-btn active" type="button" onclick="showManualSource('youtube')" id="manual-tab-youtube">YouTube URL (Direct)</button>
+                    <button class="tab-btn" type="button" onclick="showManualSource('library')" id="manual-tab-library">From Library</button>
+                </div>
+                <div id="manual-source-youtube">
+                    <div class="url-group">
+                        <input type="text" id="manual-youtube-url" placeholder="Paste YouTube link (no full video download)..." autocomplete="off">
+                        <button class="btn btn-secondary btn-sm" type="button" id="btn-fetch-transcript" onclick="fetchYoutubeTranscript()">Fetch Transcript</button>
+                    </div>
+                </div>
+                <div id="manual-source-library" style="display:none">
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <select id="manual-video-select" class="video-select" style="flex:1;min-width:220px"><option value="">-- Select from library --</option></select>
+                        <button class="btn btn-secondary btn-sm" type="button" id="btn-fetch-lib-transcript" onclick="fetchYoutubeTranscript()">Fetch Transcript</button>
+                    </div>
+                </div>
+                <div id="yt-transcript-box" style="display:none;margin-top:12px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+                        <span style="font-size:0.78rem;color:var(--text-dim)" id="yt-transcript-meta"></span>
+                        <div style="display:flex;gap:6px">
+                            <button class="btn btn-secondary btn-sm" type="button" onclick="copyYoutubeTranscript()">Copy</button>
+                            <button class="btn btn-primary btn-sm" type="button" onclick="sendTranscriptToPaste()">Use for Clipping</button>
+                        </div>
+                    </div>
+                    <textarea id="yt-transcript-output" rows="8" readonly style="width:100%;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-xs);padding:10px;font-family:var(--mono);font-size:0.78rem;line-height:1.6;resize:vertical"></textarea>
+                </div>
             </div>
 
             <div class="card reveal reveal-d2">
-                <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span> TIMESTAMPS <button class="btn btn-secondary btn-sm" onclick="addTimestampRow()" style="margin-left:auto">+ Add Clip</button></div>
-                <div class="ts-list" id="ts-list">
-                    <div class="ts-row">
-                        <div class="form-group"><label>START</label><input type="text" placeholder="0:00 or 90" class="ts-start"></div>
-                        <div class="form-group"><label>END</label><input type="text" placeholder="1:30 or 90" class="ts-end"></div>
-                        <div class="form-group ts-label"><label>LABEL (OPTIONAL)</label><input type="text" placeholder="intro" class="ts-label-input"></div>
-                        <button class="ts-remove" onclick="this.parentElement.remove()">&#10005;</button>
+                <div class="card-header">
+                    <span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span>
+                    CLIPS INPUT
+                    <button class="btn btn-secondary btn-sm" id="btn-add-ts-row" onclick="addTimestampRow()" style="margin-left:auto;display:none">+ Add Clip</button>
+                </div>
+                <div class="tab-toggle" style="margin-bottom:16px">
+                    <button class="tab-btn active" type="button" onclick="showManualInputMode('transcript')" id="manual-mode-transcript">Paste Transcript</button>
+                    <button class="tab-btn" type="button" onclick="showManualInputMode('rows')" id="manual-mode-rows">Timestamp Rows</button>
+                </div>
+                <div id="manual-input-transcript">
+                    <textarea id="manual-transcript-paste" rows="8" placeholder="Paste transcript lines with timestamps, e.g.&#10;[01:12 - 01:45] Opening hook moment&#10;[05:20 - 06:05] Best punchline&#10;or single timestamps:&#10;[00:30] First segment&#10;[01:15] Second segment" style="width:100%;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border);border-radius:var(--radius-xs);padding:12px;font-family:var(--mono);font-size:0.8rem;line-height:1.6;resize:vertical"></textarea>
+                    <div style="margin-top:6px;font-size:0.74rem;color:var(--text-ghost)">Supports <code>[MM:SS - MM:SS] label</code>, <code>HH:MM:SS - HH:MM:SS</code>, <code>0:10 to 0:45</code>, or single <code>[MM:SS]</code> lines.</div>
+                </div>
+                <div id="manual-input-rows" style="display:none">
+                    <div class="ts-list" id="ts-list">
+                        <div class="ts-row">
+                            <div class="form-group"><label>START</label><input type="text" placeholder="0:00 or 90" class="ts-start"></div>
+                            <div class="form-group"><label>END</label><input type="text" placeholder="1:30 or 90" class="ts-end"></div>
+                            <div class="form-group ts-label"><label>LABEL (OPTIONAL)</label><input type="text" placeholder="intro" class="ts-label-input"></div>
+                            <button class="ts-remove" onclick="this.parentElement.remove()">&#10005;</button>
+                        </div>
                     </div>
                 </div>
                 <div class="checkbox-row" style="margin-top:18px"><input type="checkbox" id="m-crop" checked><label for="m-crop">Fit to 9:16 + blurred background</label></div>
             </div>
 
-            <button class="btn btn-primary btn-full reveal reveal-d3" onclick="startManualSplit()">Split at Timestamps</button>
+            <button class="btn btn-primary btn-full reveal reveal-d3" id="btn-manual-split" onclick="startManualSplit()">Split into Reels</button>
             <div class="error-box" id="manual-error"></div>
             <div id="manual-results" style="display:none">
                 <div class="results-heading" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
@@ -1774,101 +1783,9 @@
             </div>
         </div>
 
-        <!-- SEQUENTIAL REELS PANEL -->
-        <div class="panel" id="panel-sequential">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg> Full Coverage</div>
-                <div class="panel-title">SEQUENTIAL REELS</div>
-                <div class="panel-desc">Split the entire video into consecutive 50-60s reels. Every frame covered, nothing skipped.</div>
-            </div>
-
-            <div class="two-col reveal reveal-d1">
-                <div class="card">
-                    <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> SELECT VIDEO</div>
-                    <select id="seq-video-select" class="video-select"><option value="">-- Select from library --</option></select>
-                </div>
-                <div class="card">
-                    <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span> REEL SETTINGS</div>
-                    <div class="form-row">
-                        <div class="form-group"><label>TARGET DURATION (S)</label><input type="number" id="seq-target" value="55" min="15" max="180"></div>
-                        <div class="form-group"><label>OVERLAP (S)</label><input type="number" id="seq-overlap" value="1.5" min="0" max="5" step="0.5"></div>
-                    </div>
-                    <div class="checkbox-row" style="margin-bottom:12px"><input type="checkbox" id="seq-crop" checked><label for="seq-crop">9:16 + blurred bg</label></div>
-                    <div class="checkbox-row"><input type="checkbox" id="seq-transcript"><label for="seq-transcript">Use transcript for sentence-boundary splitting</label></div>
-                </div>
-            </div>
-
-            <button class="btn btn-primary btn-full reveal reveal-d2" onclick="startSequentialSplit()">Split Into Reels</button>
-            <div class="error-box" id="seq-error"></div>
-            <div id="seq-progress" style="display:none;margin-top:24px" class="card">
-                <div class="progress-container">
-                    <div class="progress-bar-bg"><div class="progress-bar" id="seq-bar"></div></div>
-                    <div class="progress-info"><span class="msg" id="seq-msg">Starting...</span><span class="pct" id="seq-pct">0%</span></div>
-                </div>
-                <div style="margin-top:6px;font-size:0.72rem;color:var(--text-ghost);font-family:var(--mono)" id="seq-elapsed"></div>
-            </div>
-            <div id="seq-results" style="display:none">
-                <div class="results-heading" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-                    <span>REELS <span class="tag tag-purple" id="seq-count"></span></span>
-                    <button class="btn btn-yt" id="seq-yt-btn" onclick="openYoutubeUpload('sequential')" style="display:none">
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg> Upload All to YouTube
-                    </button>
-                </div>
-                <div id="seq-clips" class="card-grid"></div>
-            </div>
-        </div>
-
-        <!-- TRAINING PANEL -->
-        <div class="panel" id="panel-training">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Machine Learning</div>
-                <div class="panel-title">TRAINING STUDIO</div>
-                <div class="panel-desc">Upload long-form content + short clips to teach the system your clipping style.</div>
-            </div>
-
-            <div class="card reveal reveal-d1">
-                <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> TRAINING SESSION</div>
-                <div class="form-row">
-                    <button class="btn btn-primary btn-sm" onclick="createTrainingSession()">New Session</button>
-                    <select id="train-session" class="video-select" style="flex:1"><option value="">-- Select session --</option></select>
-                </div>
-            </div>
-
-            <div id="train-workspace" style="display:none">
-                <div class="training-upload">
-                    <div class="card reveal">
-                        <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></span> LONG-FORM</div>
-                        <div class="upload-zone" style="padding:28px">
-                            <p>Upload original long videos</p>
-                            <input type="file" accept=".mp4,.avi,.mov,.mkv,.webm" onchange="uploadTrainingVideo(this, 'long')">
-                        </div>
-                        <div class="training-list" id="train-long-list"></div>
-                    </div>
-                    <div class="card reveal reveal-d1">
-                        <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></span> SHORT-FORM</div>
-                        <div class="upload-zone" style="padding:28px">
-                            <p>Upload the clips/reels made from them</p>
-                            <input type="file" accept=".mp4,.avi,.mov,.mkv,.webm" onchange="uploadTrainingVideo(this, 'short')">
-                        </div>
-                        <div class="training-list" id="train-short-list"></div>
-                    </div>
-                </div>
-                <button class="btn btn-primary btn-full" onclick="extractPatterns()">Extract Patterns</button>
-                <div id="train-profile" style="display:none;margin-top:24px" class="card">
-                    <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span> EXTRACTED PROFILE</div>
-                    <pre id="train-profile-data" style="font-size:0.82rem;color:var(--text-dim);overflow-x:auto;white-space:pre-wrap;font-family:var(--mono);line-height:1.8;position:relative;z-index:1"></pre>
-                </div>
-            </div>
-        </div>
-
         <!-- OUTPUT BROWSER PANEL -->
         <div class="panel" id="panel-output">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Browse</div>
-                <div class="panel-title">OUTPUT BROWSER</div>
-                <div class="panel-desc">Browse all generated clips organized by video folders.</div>
-            </div>
-            <div id="output-list"></div>
+<div id="output-list"></div>
             <div class="empty-state" id="output-empty">
                 <div class="icon"><svg viewBox="0 0 24 24" width="32" height="32" stroke="currentColor" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></div>
                 <p>No clips generated yet.</p>
@@ -1878,13 +1795,7 @@
         <!-- ENHANCED PANEL -->
         <!-- SETTINGS PANEL -->
         <div class="panel" id="panel-settings">
-            <div class="panel-hero reveal">
-                <div class="panel-badge"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Config</div>
-                <div class="panel-title">SETTINGS</div>
-                <div class="panel-desc">API keys and system status.</div>
-            </div>
-
-            <div class="two-col reveal reveal-d1">
+<div class="two-col reveal reveal-d1">
                 <div class="card">
                     <div class="card-header"><span class="card-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span> SYSTEM STATUS</div>
                     <div class="api-badges" id="api-badges"></div>
@@ -2609,7 +2520,7 @@ function switchPanel(name, pushHistory = true) {
     requestAnimationFrame(() => {
         reveals.forEach(el => el.classList.add('visible'));
     });
-    if (['smart','manual','sequential'].includes(name)) refreshVideoSelects();
+    if (['smart','manual'].includes(name)) refreshVideoSelects();
     if (name === 'output') loadOutputs();
     // Track history
     if (pushHistory && panelHistory[panelHistory.length - 1] !== name) {
@@ -2645,8 +2556,8 @@ window.addEventListener('scroll', () => {
 function showLibInput(type) {
     document.getElementById('lib-input-url').style.display = type === 'url' ? 'block' : 'none';
     document.getElementById('lib-input-file').style.display = type === 'file' ? 'block' : 'none';
-    document.querySelectorAll('.tab-toggle .tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById(`lib-tab-${type}`).classList.add('active');
+    document.getElementById('lib-tab-url').classList.toggle('active', type === 'url');
+    document.getElementById('lib-tab-file').classList.toggle('active', type === 'file');
 }
 
 function onLibFileSelect(input) {
@@ -2804,7 +2715,7 @@ function selectVideo(id) { selectedVideoId = id; loadLibrary(); refreshVideoSele
 function refreshVideoSelects() {
     fetch('/api/library/list').then(r => r.json()).then(data => {
         const videos = data.videos || [];
-        ['smart-video-select','manual-video-select','seq-video-select'].forEach(selId => {
+        ['smart-video-select','manual-video-select'].forEach(selId => {
             const sel = document.getElementById(selId);
             if (!sel) return;
             const cur = sel.value;
@@ -2859,19 +2770,37 @@ function setClipMode(mode) {
     }
 }
 
+let smartSourceMode = 'youtube';
+
+function showSmartSource(mode) {
+    smartSourceMode = mode;
+    document.getElementById('smart-tab-youtube').classList.toggle('active', mode === 'youtube');
+    document.getElementById('smart-tab-library').classList.toggle('active', mode === 'library');
+    document.getElementById('smart-source-youtube').style.display = mode === 'youtube' ? 'block' : 'none';
+    document.getElementById('smart-source-library').style.display = mode === 'library' ? 'block' : 'none';
+}
+
 async function startSmartClip() {
-    const videoId = document.getElementById('smart-video-select').value;
-    if (!videoId) return showErr('smart-error', 'Select a video first');
     hideErr('smart-error');
     const form = new FormData();
-    form.append('video_id', videoId);
-    form.append('model_size', document.getElementById('s-model').value);
+    if (smartSourceMode === 'youtube') {
+        const url = document.getElementById('smart-youtube-url').value.trim();
+        if (!url) return showErr('smart-error', 'Paste a YouTube URL first');
+        form.append('source_type', 'url');
+        form.append('url', url);
+    } else {
+        const videoId = document.getElementById('smart-video-select').value;
+        if (!videoId) return showErr('smart-error', 'Select a video first');
+        form.append('source_type', 'library');
+        form.append('video_id', videoId);
+    }
+    form.append('whisper_model', document.getElementById('s-model').value);
     form.append('max_clips', document.getElementById('s-max-clips').value);
-    form.append('min_score', document.getElementById('s-min-score').value);
-    form.append('min_duration', document.getElementById('s-min-dur').value);
-    form.append('max_duration', document.getElementById('s-max-dur').value);
+    form.append('min_hook_score', document.getElementById('s-min-score').value);
+    form.append('min_clip_duration', document.getElementById('s-min-dur').value);
+    form.append('max_clip_duration', document.getElementById('s-max-dur').value);
     form.append('crop_vertical', document.getElementById('s-crop').checked);
-    form.append('anti_copyright', 'true');
+    form.append('anti_copyright', 'false');
     document.getElementById('btn-smart').disabled = true;
     document.getElementById('smart-progress').style.display = 'block';
     document.getElementById('smart-results').style.display = 'none';
@@ -2879,10 +2808,10 @@ async function startSmartClip() {
     try {
         const res = await fetch('/api/smart-clip', {method:'POST', body: form});
         const data = await res.json();
-        if (data.error) { showErr('smart-error', data.error); document.getElementById('btn-smart').disabled = false; return; }
+        if (data.error) { showErr('smart-error', data.error); document.getElementById('smart-progress').style.display = 'none'; document.getElementById('btn-smart').disabled = false; return; }
         currentSmartJob = data.job_id;
         smartPoll = setInterval(() => pollSmartJob(data.job_id), 1500);
-    } catch(e) { showErr('smart-error', e.message); document.getElementById('btn-smart').disabled = false; }
+    } catch(e) { showErr('smart-error', e.message); document.getElementById('smart-progress').style.display = 'none'; document.getElementById('btn-smart').disabled = false; }
 }
 
 let smartStartTime = null;
@@ -2907,7 +2836,7 @@ async function pollSmartJob(jobId) {
             if (elEl) elEl.textContent = `Elapsed: ${mins > 0 ? mins + 'm ' : ''}${secs}s`;
         }
 
-        updateSmartSteps(d.status);
+        updateSmartSteps(d.stage || d.status);
         if (d.status === 'completed') {
             clearInterval(smartPoll);
             document.getElementById('btn-smart').disabled = false;
@@ -2922,7 +2851,7 @@ async function pollSmartJob(jobId) {
             if (d.error && d.clips?.length) {
                 showErr('smart-error', d.message + ' — ' + d.error);
             }
-        } else if (d.status === 'error') {
+        } else if (d.status === 'error' || d.status === 'failed') {
             clearInterval(smartPoll);
             document.getElementById('smart-progress').style.display = 'none';
             showErr('smart-error', d.error || d.message || 'Unknown error');
@@ -2940,17 +2869,18 @@ async function pollSmartJob(jobId) {
     }
 }
 
-function updateSmartSteps(status) {
-    const map = {downloading:'ss-download',transcribing:'ss-transcribe',analyzing:'ss-analyze',splitting:'ss-split'};
-    const order = ['downloading','transcribing','analyzing','splitting'];
-    const idx = order.indexOf(status);
-    order.forEach((s,i) => {
-        const el = document.getElementById(map[s]);
-        if (i < idx) el.className = 'step done';
+function updateSmartSteps(stage) {
+    const map = {metadata:'ss-download',download:'ss-download',downloading:'ss-download',transcribe:'ss-transcribe',transcribing:'ss-transcribe',analyze:'ss-analyze',analyzing:'ss-analyze',clip:'ss-split',splitting:'ss-split'};
+    const order = ['ss-download','ss-transcribe','ss-analyze','ss-split'];
+    const activeId = map[stage];
+    const idx = order.indexOf(activeId);
+    order.forEach((id,i) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (stage === 'done' || stage === 'completed' || (idx >= 0 && i < idx)) el.className = 'step done';
         else if (i === idx) el.className = 'step active';
         else el.className = 'step';
     });
-    if (status === 'completed') Object.values(map).forEach(id => document.getElementById(id).className = 'step done');
 }
 
 function showSmartResults(clips, jobId) {
@@ -2975,29 +2905,121 @@ function addTimestampRow() {
     list.appendChild(row);
 }
 
-async function startManualSplit() {
-    const videoId = document.getElementById('manual-video-select').value;
-    if (!videoId) return showErr('manual-error', 'Select a video');
+let manualSourceMode = 'youtube';
+let manualInputMode = 'transcript';
+
+function showManualSource(mode) {
+    manualSourceMode = mode;
+    document.getElementById('manual-tab-youtube').classList.toggle('active', mode === 'youtube');
+    document.getElementById('manual-tab-library').classList.toggle('active', mode === 'library');
+    document.getElementById('manual-source-youtube').style.display = mode === 'youtube' ? 'block' : 'none';
+    document.getElementById('manual-source-library').style.display = mode === 'library' ? 'block' : 'none';
+}
+
+function showManualInputMode(mode) {
+    manualInputMode = mode;
+    document.getElementById('manual-mode-transcript').classList.toggle('active', mode === 'transcript');
+    document.getElementById('manual-mode-rows').classList.toggle('active', mode === 'rows');
+    document.getElementById('manual-input-transcript').style.display = mode === 'transcript' ? 'block' : 'none';
+    document.getElementById('manual-input-rows').style.display = mode === 'rows' ? 'block' : 'none';
+    document.getElementById('btn-add-ts-row').style.display = mode === 'rows' ? 'inline-flex' : 'none';
+}
+
+async function fetchYoutubeTranscript() {
     hideErr('manual-error');
-    const rows = document.querySelectorAll('#ts-list .ts-row');
-    const clips = [];
-    rows.forEach(row => {
-        const start = row.querySelector('.ts-start').value.trim();
-        const end = row.querySelector('.ts-end').value.trim();
-        const label = row.querySelector('.ts-label-input').value.trim();
-        if (start && end) clips.push({start, end, label});
-    });
-    if (!clips.length) return showErr('manual-error', 'Add at least one timestamp pair');
+    const isLib = manualSourceMode === 'library';
+    const payload = {};
+    if (isLib) {
+        const videoId = document.getElementById('manual-video-select').value;
+        if (!videoId) return showErr('manual-error', 'Select a video from the library first');
+        payload.video_id = videoId;
+    } else {
+        const url = document.getElementById('manual-youtube-url').value.trim();
+        if (!url) return showErr('manual-error', 'Paste a YouTube URL first');
+        payload.url = url;
+    }
+    const btn = document.getElementById(isLib ? 'btn-fetch-lib-transcript' : 'btn-fetch-transcript');
+    btn.disabled = true;
+    btn.textContent = isLib ? 'Transcribing...' : 'Fetching...';
+    try {
+        const res = await fetch('/api/youtube/transcript', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data.error && !(data.segments && data.segments.length)) {
+            showErr('manual-error', data.error);
+            return;
+        }
+        document.getElementById('yt-transcript-output').value = data.transcript_text || '';
+        document.getElementById('yt-transcript-meta').textContent =
+            `${data.title || 'Video'} · ${(data.segments || []).length} lines · lang: ${data.language || 'auto'}`;
+        document.getElementById('yt-transcript-box').style.display = 'block';
+    } catch (e) {
+        showErr('manual-error', e.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Fetch Transcript';
+    }
+}
+
+async function copyYoutubeTranscript() {
+    const val = document.getElementById('yt-transcript-output').value;
+    if (!val) return;
+    await navigator.clipboard.writeText(val);
+}
+
+function sendTranscriptToPaste() {
+    const val = document.getElementById('yt-transcript-output').value;
+    document.getElementById('manual-transcript-paste').value = val;
+    showManualInputMode('transcript');
+}
+
+async function startManualSplit() {
+    hideErr('manual-error');
     const form = new FormData();
-    form.append('video_id', videoId);
-    form.append('clips', JSON.stringify(clips));
+    if (manualSourceMode === 'youtube') {
+        const url = document.getElementById('manual-youtube-url').value.trim();
+        if (!url) return showErr('manual-error', 'Paste a YouTube URL first');
+        form.append('url', url);
+    } else {
+        const videoId = document.getElementById('manual-video-select').value;
+        if (!videoId) return showErr('manual-error', 'Select a video');
+        form.append('video_id', videoId);
+    }
+
+    if (manualInputMode === 'transcript') {
+        const pasted = document.getElementById('manual-transcript-paste').value.trim();
+        if (!pasted) return showErr('manual-error', 'Paste a timestamped transcript first');
+        form.append('transcript_text', pasted);
+    } else {
+        const rows = document.querySelectorAll('#ts-list .ts-row');
+        const clips = [];
+        rows.forEach(row => {
+            const start = row.querySelector('.ts-start').value.trim();
+            const end = row.querySelector('.ts-end').value.trim();
+            const label = row.querySelector('.ts-label-input').value.trim();
+            if (start && end) clips.push({start, end, label});
+        });
+        if (!clips.length) return showErr('manual-error', 'Add at least one timestamp pair');
+        form.append('clips', JSON.stringify(clips));
+    }
+
     form.append('crop_vertical', document.getElementById('m-crop').checked);
+    const btn = document.getElementById('btn-manual-split');
+    btn.disabled = true;
+    btn.textContent = 'Splitting into Reels...';
     try {
         const res = await fetch('/api/manual-split', {method:'POST', body: form});
         const data = await res.json();
         if (data.error) return showErr('manual-error', data.error);
         showManualResults(data.results, data.job_id);
     } catch(e) { showErr('manual-error', e.message); }
+    finally {
+        btn.disabled = false;
+        btn.textContent = 'Split into Reels';
+    }
 }
 
 function showManualResults(results, jobId) {
@@ -3022,139 +3044,22 @@ function showManualResults(results, jobId) {
     `).join('');
 }
 
-// Sequential Reels
-let seqPollTimer = null;
-
-async function startSequentialSplit() {
-    const videoId = document.getElementById('seq-video-select').value;
-    if (!videoId) return showErr('seq-error', 'Select a video');
-    hideErr('seq-error');
-
-    // Cancel any existing poll from a previous run
-    if (seqPollTimer) { clearInterval(seqPollTimer); seqPollTimer = null; }
-
-    const form = new FormData();
-    form.append('video_id', videoId);
-    form.append('target_duration', document.getElementById('seq-target').value);
-    form.append('overlap', document.getElementById('seq-overlap').value);
-    form.append('crop_vertical', document.getElementById('seq-crop').checked);
-    form.append('use_transcript', document.getElementById('seq-transcript').checked);
-    document.getElementById('seq-progress').style.display = 'block';
-    document.getElementById('seq-results').style.display = 'none';
-    const seqStartTime = Date.now();
-    try {
-        const res = await fetch('/api/sequential-split', {method:'POST', body: form});
-        const data = await res.json();
-        if (data.error) return showErr('seq-error', data.error);
-        seqPollTimer = setInterval(async () => {
-            try {
-                const sr = await fetch(`/api/status/${data.job_id}`);
-                const sd = await sr.json();
-                const pct = sd.progress || 0;
-                document.getElementById('seq-bar').style.width = pct + '%';
-                document.getElementById('seq-msg').textContent = sd.message || '';
-                document.getElementById('seq-pct').textContent = pct + '%';
-
-                const elapsed = Math.floor((Date.now() - seqStartTime) / 1000);
-                const mins = Math.floor(elapsed / 60);
-                const secs = elapsed % 60;
-                const elEl = document.getElementById('seq-elapsed');
-                if (elEl) elEl.textContent = `Elapsed: ${mins > 0 ? mins + 'm ' : ''}${secs}s`;
-
-                if (sd.status === 'completed') {
-                    clearInterval(seqPollTimer); seqPollTimer = null;
-                    document.getElementById('seq-progress').style.display = 'none';
-                    if (sd.reels?.length) showSeqResults(sd.reels, data.job_id);
-                    else if (!sd.error) showErr('seq-error', sd.message || 'No reels produced');
-                } else if (sd.status === 'error') {
-                    clearInterval(seqPollTimer); seqPollTimer = null;
-                    document.getElementById('seq-progress').style.display = 'none';
-                    showErr('seq-error', sd.error);
-                }
-            } catch(e) { console.error('Seq poll error:', e); }
-        }, 2000);
-    } catch(e) { showErr('seq-error', e.message); }
-}
-
-function showSeqResults(reels, jobId) {
-    window._lastSeqJobId = jobId;
-    document.getElementById('seq-results').style.display = 'block';
-    document.getElementById('seq-count').textContent = reels.length + ' reels';
-    document.getElementById('seq-yt-btn').style.display = 'inline-flex';
-    checkYoutubeStatus();
-    document.getElementById('seq-clips').innerHTML = reels.map(r => `
-        <div class="clip-card">
-            <video class="clip-video" controls preload="metadata"><source src="/clips/${jobId}/${r.filename}" type="video/mp4"></video>
-            <div class="clip-info">
-                <div class="clip-meta">
-                    <span class="tag tag-purple">Reel ${r.reel_number}/${r.total_reels}</span>
-                    <span class="tag tag-blue">${r.start?.toFixed(1)}s - ${r.end?.toFixed(1)}s</span>
-                    <span class="tag tag-green">${r.duration?.toFixed(0)}s</span>
-                </div>
-                ${clipActionsHtml(jobId, r.filename)}
-            </div>
-        </div>
-    `).join('');
-}
-
-// Training
-async function createTrainingSession() {
-    const res = await fetch('/api/training/create', {method:'POST'});
-    const data = await res.json();
-    loadTrainingSessions();
-    document.getElementById('train-session').value = data.session_id;
-    document.getElementById('train-workspace').style.display = 'block';
-}
-
-async function loadTrainingSessions() {
-    const res = await fetch('/api/training/sessions');
-    const data = await res.json();
-    const sel = document.getElementById('train-session');
-    sel.innerHTML = '<option value="">-- Select session --</option>' +
-        (data.sessions||[]).map(s => `<option value="${s.session_id}">${s.session_id} (${s.long_form_count}L + ${s.short_form_count}S)</option>`).join('');
-}
-
-document.getElementById('train-session').addEventListener('change', function() {
-    document.getElementById('train-workspace').style.display = this.value ? 'block' : 'none';
-});
-
-async function uploadTrainingVideo(input, type) {
-    const file = input.files[0];
-    if (!file) return;
-    const sessionId = document.getElementById('train-session').value;
-    if (!sessionId) return alert('Select a training session first');
-    const form = new FormData();
-    form.append('video', file);
-    form.append('session_id', sessionId);
-    form.append('type', type);
-    const res = await fetch('/api/training/upload', {method:'POST', body: form});
-    const data = await res.json();
-    const list = document.getElementById(type === 'long' ? 'train-long-list' : 'train-short-list');
-    list.innerHTML += `<div class="training-item"><span>${escHtml(file.name)}</span><span class="tag tag-green">Added</span></div>`;
-    input.value = '';
-}
-
-async function extractPatterns() {
-    const sessionId = document.getElementById('train-session').value;
-    if (!sessionId) return;
-    const res = await fetch('/api/training/extract', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({session_id: sessionId})});
-    const data = await res.json();
-    document.getElementById('train-profile').style.display = 'block';
-    document.getElementById('train-profile-data').textContent = JSON.stringify(data.profile, null, 2);
-}
-
 // Settings & Init
 async function loadSettings() {
     try {
         const res = await fetch('/api/settings');
         const d = await res.json();
+        const ffmpegOk = Boolean(d.ffmpeg_installed ?? d.ffmpeg?.available);
+        const groqOk = Boolean(d.groq_configured ?? d.llm?.groq);
+        const geminiOk = Boolean(d.gemini_configured ?? d.llm?.gemini);
+        const nvidiaOk = Boolean(d.nvidia_configured ?? d.llm?.nvidia);
         document.getElementById('api-badges').innerHTML = `
-            <span class="badge ${d.ffmpeg_installed?'badge-ok':'badge-warn'}">FFmpeg: ${d.ffmpeg_installed?'OK':'Missing'}</span>
-            <span class="badge ${d.groq_configured?'badge-ok':'badge-warn'}">Groq: ${d.groq_configured?'Set':'Not Set'}</span>
-            <span class="badge ${d.gemini_configured?'badge-ok':'badge-warn'}">Gemini: ${d.gemini_configured?'Set':'Not Set'}</span>
-            <span class="badge ${d.nvidia_configured?'badge-ok':'badge-warn'}">NVIDIA: ${d.nvidia_configured?'Set':'Not Set'}</span>
+            <span class="badge ${ffmpegOk?'badge-ok':'badge-warn'}">FFmpeg: ${ffmpegOk?'OK':'Missing'}</span>
+            <span class="badge ${groqOk?'badge-ok':'badge-warn'}">Groq: ${groqOk?'Set':'Not Set'}</span>
+            <span class="badge ${geminiOk?'badge-ok':'badge-warn'}">Gemini: ${geminiOk?'Set':'Not Set'}</span>
+            <span class="badge ${nvidiaOk?'badge-ok':'badge-warn'}">NVIDIA: ${nvidiaOk?'Set':'Not Set'}</span>
         `;
-        if (!d.ffmpeg_installed) document.getElementById('ffmpeg-warning').classList.add('active');
+        document.getElementById('ffmpeg-warning').classList.toggle('active', !ffmpegOk);
     } catch(e) {}
 }
 
@@ -3355,16 +3260,20 @@ function clipActionsHtml(jobId, filename) {
 }
 
 function clipCardHtml(c, jobId) {
+    const fname = c.filename || (c.output_path ? c.output_path.split(/[\\/]/).pop() : '');
+    const srcUrl = c.url || `/clips/${jobId}/${fname}`;
+    const sourceBadge = c.score_source ? `<span class="tag tag-purple">${escHtml(c.score_source)}</span>` : '';
     return `<div class="clip-card">
-        <video class="clip-video" controls preload="metadata"><source src="/clips/${jobId}/${c.filename}" type="video/mp4"></video>
+        <video class="clip-video" controls preload="metadata"><source src="${srcUrl}" type="video/mp4"></video>
         <div class="clip-info">
             <div class="clip-meta">
                 <span class="tag tag-lime">Score: ${c.score?.toFixed(3)}</span>
+                ${sourceBadge}
                 <span class="tag tag-blue">${c.start?.toFixed(1)}s - ${c.end?.toFixed(1)}s (${c.duration?.toFixed(0)}s)</span>
                 <span class="tag tag-green">${(c.reason||'').replace(/_/g,' ')}</span>
             </div>
             <div class="clip-text">"${escHtml((c.hook_text||'').substring(0,150))}"</div>
-            ${clipActionsHtml(jobId, c.filename)}
+            ${clipActionsHtml(jobId, fname)}
         </div>
     </div>`;
 }
@@ -3979,7 +3888,6 @@ function openYoutubeUpload(source) {
     ytCurrentSource = source;
     if (source === 'smart') ytCurrentJobId = currentSmartJob;
     else if (source === 'manual') ytCurrentJobId = window._lastManualJobId;
-    else if (source === 'sequential') ytCurrentJobId = window._lastSeqJobId;
     if (!ytCurrentJobId) { alert('No clips available. Generate clips first.'); return; }
     // Reset batch AI state
     _batchAiClips = [];
@@ -4865,7 +4773,6 @@ async function deleteClipFile(jobId, filename, btn) {
 // Init
 loadUploadStatus().then(() => { loadLibrary(); });
 loadSettings();
-loadTrainingSessions();
 checkCookieStatus();
 checkYoutubeStatus();
 </script>

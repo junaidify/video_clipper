@@ -1,6 +1,6 @@
 """
 UI Routes Blueprint
-Serves HTML views for Dashboard, Studio App, Video Editor, and Content Factory.
+Serves HTML views for Dashboard, Studio App, and Video Editor.
 """
 from flask import Blueprint, render_template, request, redirect, url_for
 
@@ -24,9 +24,3 @@ def editor_view():
     """Render post-production video editor."""
     video_path = request.args.get("video", "")
     return render_template("editor.html", video_path=video_path)
-
-
-@ui_bp.route("/factory")
-def factory_view():
-    """Render automated content creation factory."""
-    return render_template("factory.html")

@@ -2,17 +2,24 @@
 LLM Hook Analyzer Module
 Optional fallback/enhancement layer using multi-provider LLM APIs:
 - Groq (fast, free tier: llama-3.3-70b, mixtral-8x7b)
-- Google Gemini (gemini-2.0-flash, gemini-1.5-pro)
+- Google Gemini (gemini-3.8-flash, gemini-1.5-pro)
 - NVIDIA NIM (free trial: meta/llama-3.1-70b-instruct)
 - OpenAI-compatible endpoints
 """
 import json
 import logging
 import os
-from dataclasses import dataclass
-from typing import List, Optional
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+
+
+def get_gemini_model() -> str:
+    """Return configured Gemini model name from GEMINI_MODEL env var or default."""
+    return os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
 
 
 @dataclass
@@ -26,7 +33,7 @@ class LLMConfig:
 
     # Model preferences per provider
     groq_model: str = "llama-3.3-70b-versatile"
-    gemini_model: str = "gemini-2.0-flash"
+    gemini_model: str = field(default_factory=get_gemini_model)
     nvidia_model: str = "meta/llama-3.1-70b-instruct"
     openai_model: str = "gpt-4o-mini"
 
@@ -288,3 +295,264 @@ def analyze_with_llm(
 
     logger.warning("All configured LLM providers failed or returned no candidates.")
     return []
+
+
+def pick_heatmap_peaks(
+    heatmap: list[dict],
+    ignore_first_seconds: float = 15.0,
+    max_peaks: int = 10,
+) -> list[dict]:
+    """
+    Extract top Most Replayed peaks from a yt-dlp heatmap list,
+    ignoring the first *ignore_first_seconds* (which can be inflated).
+    """
+    if not heatmap:
+        return []
+
+    filtered = []
+    for entry in heatmap:
+        try:
+            start = float(entry.get("start_time", 0.0))
+            end = float(entry.get("end_time", 0.0))
+            value = float(entry.get("value", 0.0))
+        except (TypeError, ValueError):
+            continue
+        if start < ignore_first_seconds or end <= start:
+            continue
+        filtered.append({"start": start, "end": end, "value": max(0.0, min(1.0, value))})
+
+    if not filtered:
+        return []
+
+    # Identify local maxima; fall back to all filtered entries if flat/short
+    peaks = []
+    for i, item in enumerate(filtered):
+        prev_val = filtered[i - 1]["value"] if i > 0 else -1.0
+        next_val = filtered[i + 1]["value"] if i < len(filtered) - 1 else -1.0
+        if item["value"] >= prev_val and item["value"] >= next_val:
+            peaks.append(item)
+
+    if not peaks:
+        peaks = list(filtered)
+
+    peaks.sort(key=lambda p: p["value"], reverse=True)
+    return peaks[:max_peaks]
+
+
+def remove_overlapping_clips(
+    clips: list[dict],
+    min_gap: float = 0.0,
+) -> list[dict]:
+    """
+    Greedily keep highest-scoring clips and drop any candidate that overlaps
+    an already-selected clip (within *min_gap* seconds).
+    """
+    if not clips:
+        return []
+
+    sorted_clips = sorted(clips, key=lambda c: float(c.get("score", 0.0)), reverse=True)
+    kept = []
+    for cand in sorted_clips:
+        c_start = float(cand["start"])
+        c_end = float(cand["end"])
+        overlaps = any(
+            not (c_end + min_gap <= float(k["start"]) or c_start >= float(k["end"]) + min_gap)
+            for k in kept
+        )
+        if not overlaps:
+            kept.append(cand)
+    return kept
+
+
+def _parse_gemini_clips_json(raw_text: str, duration: float = 0.0) -> list[dict]:
+    """Parse and validate structured JSON clips from Gemini response."""
+    if not raw_text or not isinstance(raw_text, str):
+        return []
+    text = raw_text.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError, ValueError) as exc:
+        logger.warning(f"Invalid JSON from Gemini: {exc}")
+        return []
+
+    if isinstance(data, dict) and "clips" in data:
+        data = data["clips"]
+    if not isinstance(data, list):
+        return []
+
+    valid = []
+    for item in data:
+        if not isinstance(item, dict):
+            continue
+        try:
+            start = float(item["start"])
+            end = float(item["end"])
+            score = float(item.get("score", 0.7))
+        except (KeyError, TypeError, ValueError):
+            continue
+
+        if start < 0 or end <= start:
+            continue
+        if duration > 0 and end > duration:
+            end = duration
+        clip_len = end - start
+        if clip_len < 15.0 or clip_len > 60.0:
+            continue
+
+        hook_line = str(item.get("hook_line") or item.get("hook_text") or "").strip()
+        reason = str(item.get("reason") or "Engaging moment").strip()
+        valid.append({
+            "start": round(start, 2),
+            "end": round(end, 2),
+            "hook_line": hook_line,
+            "reason": reason,
+            "score": round(max(0.0, min(1.0, score)), 4),
+        })
+    return valid
+
+
+def analyze_youtube_with_gemini(
+    youtube_url: str,
+    duration: float = 0.0,
+    max_clips: int = 5,
+    heatmap_peaks: Optional[list[dict]] = None,
+    api_key: Optional[str] = None,
+    model: Optional[str] = None,
+) -> list[dict]:
+    """
+    Send a YouTube URL directly to the Gemini API (google-genai SDK) with
+    structured JSON output to identify 15-60s engaging moments.
+    """
+    key = (api_key or os.getenv("GEMINI_API_KEY", "")).strip()
+    if not key:
+        raise ValueError("GEMINI_API_KEY is required to analyze YouTube URLs with Gemini.")
+
+    model_name = (model or get_gemini_model()).strip()
+
+    from google import genai
+    from google.genai import types
+    from pydantic import BaseModel, Field
+
+    class ClipMoment(BaseModel):
+        start: float = Field(description="Start timestamp in seconds")
+        end: float = Field(description="End timestamp in seconds")
+        hook_line: str = Field(description="Opening hook line spoken in the first 3-5 seconds")
+        reason: str = Field(description="Why this clip is engaging")
+        score: float = Field(description="Engagement score from 0.0 to 1.0")
+
+    heatmap_hint = ""
+    if heatmap_peaks:
+        peaks_str = ", ".join(f"{p['start']:.0f}s-{p['end']:.0f}s (replay={p['value']:.2f})" for p in heatmap_peaks[:8])
+        heatmap_hint = f"\nViewer Most-Replayed peaks (use as hints alongside content): {peaks_str}\n"
+
+    duration_hint = f"Total video duration is {duration:.1f} seconds.\n" if duration > 0 else ""
+    request_count = max(max_clips, min(max_clips * 2, 12))
+
+    prompt = (
+        f"Watch this YouTube video and identify up to {request_count} of the most engaging, "
+        f"standalone moments for short-form vertical clips.\n"
+        f"{duration_hint}"
+        f"{heatmap_hint}\n"
+        "Strict rules:\n"
+        "- Each clip MUST be between 15 and 60 seconds long (end - start between 15 and 60).\n"
+        "- Start on a strong hook (compelling question, bold claim, or story opener) — never mid-sentence.\n"
+        "- End on a complete thought or payoff — never mid-sentence.\n"
+        "- Return exact timestamps in seconds, the opening hook_line, reason, and score (0.0 to 1.0)."
+    )
+
+    import time
+    client = genai.Client(api_key=key)
+    use_low_res = duration > 900  # Use low media resolution for videos > 15 min to avoid timeouts
+    last_exc = None
+    for attempt in range(3):
+        try:
+            video_part = types.Part.from_uri(
+                file_uri=youtube_url,
+                mime_type="video/mp4",
+                media_resolution=types.PartMediaResolutionLevel.MEDIA_RESOLUTION_LOW if use_low_res else None,
+            )
+            response = client.models.generate_content(
+                model=model_name,
+                contents=types.Content(
+                    parts=[
+                        video_part,
+                        types.Part.from_text(text=prompt),
+                    ]
+                ),
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=list[ClipMoment],
+                    temperature=0.3,
+                ),
+            )
+            return _parse_gemini_clips_json(getattr(response, "text", "") or "", duration=duration)
+        except Exception as exc:
+            last_exc = exc
+            msg = str(exc)
+            is_retryable = any(k in msg for k in ("503", "429", "UNAVAILABLE", "DEADLINE_EXCEEDED", "Deadline expired"))
+            if is_retryable and attempt < 2:
+                use_low_res = True  # Always drop to low resolution on retry
+                wait_s = 5 * (attempt + 1)
+                logger.warning(f"Gemini transient error ({msg[:80]}), retrying in {wait_s}s (low_res=True)...")
+                time.sleep(wait_s)
+                continue
+            raise
+    raise last_exc
+
+
+def rank_and_deduplicate_clips(
+    gemini_clips: list[dict],
+    heatmap: list[dict],
+    max_clips: int = 5,
+    ignore_first_seconds: float = 15.0,
+) -> Tuple[list[dict], bool]:
+    """
+    Combine Gemini scores with YouTube heatmap strength (if available),
+    remove overlapping clips, and return (top_clips, used_heatmap).
+    """
+    valid_heatmap = [
+        h for h in (heatmap or [])
+        if float(h.get("start_time", 0.0)) >= ignore_first_seconds
+        and float(h.get("end_time", 0.0)) > float(h.get("start_time", 0.0))
+    ]
+    used_heatmap = len(valid_heatmap) > 0
+
+    scored = []
+    for clip in gemini_clips:
+        c_start = float(clip["start"])
+        c_end = float(clip["end"])
+        g_score = float(clip.get("score", 0.7))
+
+        if used_heatmap:
+            overlapping_vals = [
+                float(h.get("value", 0.0))
+                for h in valid_heatmap
+                if float(h["end_time"]) > c_start and float(h["start_time"]) < c_end
+            ]
+            h_strength = max(overlapping_vals) if overlapping_vals else 0.0
+            combined = 0.65 * g_score + 0.35 * h_strength
+            source = "heatmap+gemini"
+        else:
+            h_strength = 0.0
+            combined = g_score
+            source = "gemini_only"
+
+        scored.append({
+            **clip,
+            "gemini_score": round(g_score, 4),
+            "heatmap_strength": round(h_strength, 4),
+            "score": round(combined, 4),
+            "score_source": source,
+        })
+
+    deduped = remove_overlapping_clips(scored)
+    deduped.sort(key=lambda c: c["score"], reverse=True)
+    return deduped[:max_clips], used_heatmap

@@ -1,6 +1,6 @@
 """
 Web Context & Shared State Module
-Holds shared state, directories, singletons (VideoLibrary, PatternTrainer),
+Holds shared state, directories, singletons (VideoLibrary),
 job tracking registries, and concurrency locks.
 """
 import os
@@ -10,23 +10,19 @@ from pathlib import Path
 from typing import Dict, Optional
 
 from video_clipper.media_management.library import VideoLibrary
-from video_clipper.pattern_learning.trainer import PatternTrainer
 
 # Base project paths
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 UPLOAD_FOLDER = str(BASE_DIR / "uploads")
 OUTPUT_FOLDER = str(BASE_DIR / "clips_output")
 LIBRARY_FOLDER = str(BASE_DIR / "video_library")
-TRAINING_FOLDER = str(BASE_DIR / "training_sessions")
-FACTORY_FOLDER = str(BASE_DIR / "factory_output")
 
 # Ensure required runtime directories exist
-for folder in [UPLOAD_FOLDER, OUTPUT_FOLDER, LIBRARY_FOLDER, TRAINING_FOLDER, FACTORY_FOLDER]:
+for folder in [UPLOAD_FOLDER, OUTPUT_FOLDER, LIBRARY_FOLDER]:
     os.makedirs(folder, exist_ok=True)
 
 # Shared singletons
 _video_library: Optional[VideoLibrary] = None
-_pattern_trainer: Optional[PatternTrainer] = None
 _init_lock = threading.Lock()
 
 # Thread pools and job registries
@@ -49,14 +45,6 @@ def get_video_library() -> VideoLibrary:
         if _video_library is None:
             _video_library = VideoLibrary(LIBRARY_FOLDER)
         return _video_library
-
-
-def get_pattern_trainer() -> PatternTrainer:
-    global _pattern_trainer
-    with _init_lock:
-        if _pattern_trainer is None:
-            _pattern_trainer = PatternTrainer(TRAINING_FOLDER)
-        return _pattern_trainer
 
 
 def set_job(job_id: str, *args, **kwargs):

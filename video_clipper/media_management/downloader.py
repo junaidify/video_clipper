@@ -9,6 +9,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -236,12 +237,6 @@ def _build_ydl_opts(
         "socket_timeout": 30,
         "overwrites": True,
         "geo_bypass": True,
-        "nocheckcertificate": True,
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["android", "ios", "mweb", "web_embedded", "tv", "web"],
-            }
-        },
         "http_headers": {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             "Accept-Language": "en-US,en;q=0.9",
@@ -323,12 +318,6 @@ def get_video_info(url: str) -> Optional[dict]:
                 "socket_timeout": 15,
                 "extract_flat": "in_playlist",
                 "geo_bypass": True,
-                "nocheckcertificate": True,
-                "extractor_args": {
-                    "youtube": {
-                        "player_client": ["android", "ios", "mweb", "web_embedded", "tv", "web"],
-                    }
-                },
                 "http_headers": {
                     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
                     "Accept-Language": "en-US,en;q=0.9",
@@ -536,7 +525,17 @@ def download_video(
 
         except Exception as e:
             err_msg = str(e)
-            last_error = err_msg
+            is_cookie_unavailable = any(
+                marker in err_msg.lower()
+                for marker in (
+                    "could not find",
+                    "cookie database",
+                    "cookies database",
+                    "failed to decrypt with dpapi",
+                )
+            )
+            if not last_error or not (cookie_src and is_cookie_unavailable):
+                last_error = err_msg
 
             if cookie_src and cookie_src[0] == "browser" and _is_dpapi_error(err_msg):
                 _browser_blacklist.add(cookie_src[1])
@@ -590,3 +589,302 @@ def _clean_error_message(raw_error: str, platform: str, tip: str = "") -> str:
         clean = f"{clean}. Tip: {tip}"
 
     return clean or f"Download failed from {platform}."
+
+
+_YOUTUBE_URL_RE = re.compile(
+    r'^https?://(?:(?:www\.|m\.|music\.)?youtube\.com/(?:watch\?\S*\bv=|shorts/|live/)|youtu\.be/)\S+$',
+    re.I,
+)
+
+
+def is_youtube_url(url: str) -> bool:
+    """Return True if *url* is a YouTube watch, Shorts, live, or youtu.be URL."""
+    return bool(url and isinstance(url, str) and _YOUTUBE_URL_RE.match(url.strip()))
+
+
+def fetch_youtube_metadata(url: str) -> dict:
+    """Fetch YouTube video duration, title, and Most Replayed heatmap without downloading."""
+    if not is_valid_url(url):
+        return {"title": "", "duration": 0.0, "heatmap": [], "uploader": "", "error": "Invalid URL"}
+
+    import yt_dlp
+
+    cookie_sources = [None] + _get_cookie_sources()
+    last_error = "Could not fetch YouTube metadata."
+
+    for cookie_src in cookie_sources:
+        if cookie_src and cookie_src[0] == "browser" and cookie_src[1] in _browser_blacklist:
+            continue
+        try:
+            opts = {
+                "quiet": True,
+                "no_warnings": True,
+                "noplaylist": True,
+                "socket_timeout": 20,
+                "geo_bypass": True,
+                "http_headers": {
+                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+            }
+            if cookie_src:
+                stype, sval = cookie_src
+                if stype == "file":
+                    opts["cookiefile"] = sval
+                elif stype == "browser":
+                    opts["cookiesfrombrowser"] = (sval, None, None, None)
+
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=False)
+                if not info:
+                    continue
+                return {
+                    "title": info.get("title", "Untitled Video"),
+                    "duration": float(info.get("duration") or 0.0),
+                    "heatmap": info.get("heatmap") or [],
+                    "uploader": info.get("uploader") or info.get("channel") or "Unknown",
+                    "error": None,
+                }
+        except Exception as exc:
+            err_str = str(exc)
+            if cookie_src and cookie_src[0] == "browser" and _is_dpapi_error(err_str):
+                _browser_blacklist.add(cookie_src[1])
+            last_error = err_str
+            continue
+
+    return {"title": "", "duration": 0.0, "heatmap": [], "uploader": "", "error": last_error}
+
+
+def download_video_ranges(
+    url: str,
+    ranges: list[tuple[float, float]],
+    output_dir: str,
+) -> list[dict]:
+    """
+    Download ONLY the specified (start, end) time ranges from *url* into *output_dir*.
+    Never downloads the full video.
+    """
+    import time
+    import yt_dlp
+    from yt_dlp.utils import download_range_func
+
+    os.makedirs(output_dir, exist_ok=True)
+    cookie_sources = _get_cookie_sources()
+    format_attempts = [
+        "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+        "best[ext=mp4]/best",
+    ]
+    results = []
+
+    for idx, (start, end) in enumerate(ranges, 1):
+        out_tmpl = os.path.join(output_dir, f"range_{idx:02d}_%(id)s.%(ext)s")
+        downloaded_path = None
+        last_error = "Range download failed"
+
+        attempts = [(None, fmt) for fmt in format_attempts]
+        # Retry primary format once on transient ffmpeg/CDN errors before trying cookies
+        attempts.insert(1, (None, format_attempts[0]))
+
+        def _try_range(cookie_src, fmt):
+            nonlocal downloaded_path, last_error
+            opts = _build_ydl_opts(out_tmpl, cookie_source=cookie_src, format_spec=fmt)
+            opts["download_ranges"] = download_range_func(None, [(float(start), float(end))])
+            opts["force_keyframes_at_cuts"] = True
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                if not info:
+                    return False
+                expected = ydl.prepare_filename(info)
+                mp4_candidate = os.path.splitext(expected)[0] + ".mp4"
+                for cand in (mp4_candidate, expected):
+                    if os.path.isfile(cand):
+                        downloaded_path = cand
+                        last_error = None
+                        return True
+                matches = glob.glob(os.path.join(output_dir, f"range_{idx:02d}_*"))
+                media = [m for m in matches if m.lower().endswith((".mp4", ".mkv", ".webm", ".mov"))]
+                if media:
+                    downloaded_path = media[0]
+                    last_error = None
+                    return True
+            return False
+
+        needs_auth = False
+        for attempt_i, (cookie_src, fmt) in enumerate(attempts):
+            try:
+                if _try_range(cookie_src, fmt):
+                    break
+            except Exception as exc:
+                err_str = str(exc)
+                last_error = err_str
+                if _is_bot_detection_error(err_str):
+                    needs_auth = True
+                    break
+                if attempt_i < len(attempts) - 1:
+                    time.sleep(2)
+                continue
+
+        if not downloaded_path and needs_auth:
+            for cookie_src in cookie_sources:
+                if cookie_src[0] == "browser" and cookie_src[1] in _browser_blacklist:
+                    continue
+                try:
+                    if _try_range(cookie_src, format_attempts[0]):
+                        break
+                except Exception as exc:
+                    err_str = str(exc)
+                    if cookie_src[0] == "browser" and _is_dpapi_error(err_str):
+                        _browser_blacklist.add(cookie_src[1])
+                    continue
+
+        results.append({
+            "index": idx,
+            "start": float(start),
+            "end": float(end),
+            "file_path": downloaded_path,
+            "error": last_error if not downloaded_path else None,
+        })
+
+    return results
+
+
+def _format_clock(seconds: float) -> str:
+    """Format seconds as MM:SS or H:MM:SS."""
+    total = max(0, int(round(seconds)))
+    hours, rem = divmod(total, 3600)
+    minutes, secs = divmod(rem, 60)
+    if hours > 0:
+        return f"{hours}:{minutes:02d}:{secs:02d}"
+    return f"{minutes:02d}:{secs:02d}"
+
+
+def _parse_json3_subtitles(raw_text: str) -> list[dict]:
+    """Parse YouTube json3 subtitle payload into [{start, end, text}]."""
+    import json
+    try:
+        data = json.loads(raw_text)
+    except Exception:
+        return []
+    segments = []
+    for ev in data.get("events", []):
+        segs = ev.get("segs")
+        if not segs:
+            continue
+        text = "".join(s.get("utf8", "") for s in segs).replace("\n", " ").strip()
+        if not text:
+            continue
+        start_ms = float(ev.get("tStartMs", 0.0))
+        dur_ms = float(ev.get("dDurationMs", 0.0))
+        start = round(start_ms / 1000.0, 2)
+        end = round((start_ms + max(dur_ms, 500.0)) / 1000.0, 2)
+        segments.append({"start": start, "end": end, "text": text})
+    return segments
+
+
+def _parse_vtt_or_srt_subtitles(raw_text: str) -> list[dict]:
+    """Parse WebVTT or SRT subtitle text into [{start, end, text}]."""
+    ts_re = re.compile(
+        r"(\d{1,2}:)?(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(\d{1,2}:)?(\d{2}):(\d{2})[.,](\d{3})"
+    )
+
+    def _to_sec(h, m, s, ms):
+        return (int(h[:-1]) * 3600 if h else 0) + int(m) * 60 + int(s) + int(ms) / 1000.0
+
+    segments = []
+    lines = raw_text.splitlines()
+    i = 0
+    while i < len(lines):
+        m = ts_re.search(lines[i])
+        if m:
+            start = round(_to_sec(m.group(1), m.group(2), m.group(3), m.group(4)), 2)
+            end = round(_to_sec(m.group(5), m.group(6), m.group(7), m.group(8)), 2)
+            i += 1
+            text_lines = []
+            while i < len(lines) and lines[i].strip() and "-->" not in lines[i]:
+                cleaned = re.sub(r"<[^>]+>", "", lines[i]).strip()
+                if cleaned:
+                    text_lines.append(cleaned)
+                i += 1
+            text = " ".join(text_lines).strip()
+            if text and end > start:
+                if not segments or segments[-1]["text"] != text:
+                    segments.append({"start": start, "end": end, "text": text})
+        else:
+            i += 1
+    return segments
+
+
+def fetch_youtube_transcript(url: str, lang: Optional[str] = None) -> dict:
+    """
+    Fetch timestamped transcript (subtitles/auto-captions) for a YouTube URL
+    without downloading the video. Working files live in a temp dir that is always deleted.
+    """
+    if not is_valid_url(url):
+        return {"title": "", "language": "", "duration": 0.0, "segments": [], "transcript_text": "", "error": "Invalid URL"}
+
+    import yt_dlp
+
+    preferred_langs = [lang] if lang else ["en", "en-US", "en-GB", "hi", "en-orig"]
+
+    with tempfile.TemporaryDirectory(prefix="yt_subs_") as temp_dir:
+        opts = {
+            "skip_download": True,
+            "writesubtitles": True,
+            "writeautomaticsub": True,
+            "subtitlesformat": "json3/vtt/srt",
+            "subtitleslangs": preferred_langs,
+            "outtmpl": os.path.join(temp_dir, "subs.%(ext)s"),
+            "noplaylist": True,
+            "quiet": True,
+            "no_warnings": True,
+            "socket_timeout": 20,
+            "geo_bypass": True,
+            "http_headers": {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+        }
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(url, download=True)
+                if not info:
+                    return {"title": "", "language": "", "duration": 0.0, "segments": [], "transcript_text": "", "error": "Could not fetch video metadata."}
+                title = info.get("title", "Untitled Video")
+                duration = float(info.get("duration") or 0.0)
+        except Exception as exc:
+            return {"title": "", "language": "", "duration": 0.0, "segments": [], "transcript_text": "", "error": str(exc)}
+
+        sub_files = sorted(
+            [p for p in Path(temp_dir).iterdir() if p.is_file() and p.suffix.lower() in (".json3", ".vtt", ".srt")],
+            key=lambda p: 0 if p.suffix.lower() == ".json3" else 1,
+        )
+        if not sub_files:
+            return {
+                "title": title,
+                "language": lang or "",
+                "duration": duration,
+                "segments": [],
+                "transcript_text": "",
+                "error": "No captions/subtitles available for this video.",
+            }
+
+        chosen = sub_files[0]
+        raw_text = chosen.read_text(encoding="utf-8", errors="replace")
+        segments = (
+            _parse_json3_subtitles(raw_text)
+            if chosen.suffix.lower() == ".json3"
+            else _parse_vtt_or_srt_subtitles(raw_text)
+        )
+        detected_lang = chosen.stem.split(".")[-1] if "." in chosen.stem else (lang or "auto")
+        transcript_text = "\n".join(
+            f"[{_format_clock(s['start'])} - {_format_clock(s['end'])}] {s['text']}"
+            for s in segments
+        )
+        return {
+            "title": title,
+            "language": detected_lang,
+            "duration": duration,
+            "segments": segments,
+            "transcript_text": transcript_text,
+            "error": None if segments else "Subtitle track was empty.",
+        }

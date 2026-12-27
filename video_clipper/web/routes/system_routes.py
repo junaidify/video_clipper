@@ -40,6 +40,11 @@ def get_system_settings():
     cookie_info = [{"type": s[0], "value": s[1]} for s in cookie_sources]
 
     return jsonify({
+        "ffmpeg_installed": ffmpeg_available,
+        "ffprobe_installed": ffprobe_available,
+        "gemini_configured": bool(llm.gemini_api_key),
+        "groq_configured": bool(llm.groq_api_key),
+        "nvidia_configured": bool(llm.nvidia_api_key),
         "ffmpeg": {
             "available": ffmpeg_available,
             "ffprobe_available": ffprobe_available,

@@ -4,6 +4,10 @@ Exports WSGI application instance `app` created via the application factory.
 """
 import os
 import logging
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from video_clipper.web import create_app
 
 logging.basicConfig(

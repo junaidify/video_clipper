@@ -67,6 +67,65 @@ def parse_timestamp(ts: str) -> float:
     raise ValueError(f"Cannot parse timestamp format: '{ts}'")
 
 
+_RANGE_LINE_RE = re.compile(
+    r"^\s*[\[\(]?\s*(?P<start>\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s*(?:[-–—]|->|to)\s*(?P<end>\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s*[\]\)]?\s*[:\-–—]?\s*(?P<label>.*)$",
+    re.I,
+)
+_SINGLE_TS_LINE_RE = re.compile(
+    r"^\s*[\[\(]?\s*(?P<start>\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?)\s*[\]\)]?\s*[:\-–—]?\s*(?P<label>.*)$"
+)
+
+
+def parse_transcript_timestamps(text: str, default_clip_duration: float = 30.0) -> List[TimestampClip]:
+    """
+    Parse a pasted transcript containing timestamps into TimestampClip intervals.
+
+    Supports:
+    - Explicit ranges: "[01:12 - 01:45] Hook line", "01:12-01:45 Label", "0:10 to 0:45 Text"
+    - Single-timestamp lines: "[00:12] First\\n[00:45] Second" (end = next line's start)
+    """
+    if not text or not isinstance(text, str):
+        return []
+
+    clips: List[TimestampClip] = []
+    single_points: List[tuple[float, str]] = []
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        m_range = _RANGE_LINE_RE.match(line)
+        if m_range:
+            start = parse_timestamp(m_range.group("start"))
+            end = parse_timestamp(m_range.group("end"))
+            label = m_range.group("label").strip()[:50] or None
+            if end > start:
+                clips.append(TimestampClip(start=start, end=end, label=label))
+            continue
+
+        m_single = _SINGLE_TS_LINE_RE.match(line)
+        if m_single:
+            start = parse_timestamp(m_single.group("start"))
+            label = m_single.group("label").strip()[:50] or None
+            single_points.append((start, label or ""))
+
+    # If the user pasted explicit range lines, return those.
+    if clips:
+        return clips
+
+    # Otherwise build consecutive clips from single-timestamp lines.
+    for i, (start, label) in enumerate(single_points):
+        if i + 1 < len(single_points):
+            end = single_points[i + 1][0]
+        else:
+            end = start + default_clip_duration
+        if end > start:
+            clips.append(TimestampClip(start=start, end=end, label=label or None))
+
+    return clips
+
+
 def split_by_timestamps(
     video_path: str,
     clips: List[TimestampClip],
